@@ -15,7 +15,14 @@ from dataclasses import dataclass
 from typing import Tuple
 
 import numpy as np
-from scipy.linalg import expm
+
+try:
+    from scipy.linalg import expm as _expm
+except ImportError:
+    def _expm(mat: np.ndarray) -> np.ndarray:
+        """Exact closed-form 2x2 matrix exponential fallback via eigendecomposition (pure NumPy)."""
+        vals, vecs = np.linalg.eig(mat)
+        return np.real(vecs @ np.diag(np.exp(vals)) @ np.linalg.inv(vecs))
 
 
 @dataclass(frozen=True)
@@ -253,7 +260,7 @@ class TwoStateRCModel:
         self.d_c = np.array([0.0, 1.0 / (self.r_sa * self.c_s)], dtype=np.float64)
 
         # Exact zero-order-hold discretization (Eq. 37)
-        self.A_th = expm(self.A_c * self.dt_s)
+        self.A_th = _expm(self.A_c * self.dt_s)
         A_c_inv = np.linalg.inv(self.A_c)
         self.b_th = A_c_inv @ (self.A_th - np.eye(2)) @ self.b_c
         self.d_th = (np.eye(2) - self.A_th) @ np.ones(2, dtype=np.float64)

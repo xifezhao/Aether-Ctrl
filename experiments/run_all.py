@@ -133,6 +133,8 @@ def main() -> None:
     summary["exp02_agentic_sensitivity"] = run_exp02(
         out_dir, seed=args.seed, n_budget_samples=n_budgets, use_gpu_model=args.use_gpu_model
     )
+    summary["metadata"]["hf_model_id"] = summary["exp02_agentic_sensitivity"].get("hf_model_id")
+    summary["metadata"]["hf_model_revision"] = summary["exp02_agentic_sensitivity"].get("hf_model_revision")
 
     print("  [3/6] Running exp03: 10-Min Multi-Device Thermal Eval (Figs. 1, 5, 8; Tables 2, 7) ...")
     summary["exp03_10min_thermal_eval"] = run_exp03(out_dir, seed=args.seed, n_trials=n_trials)

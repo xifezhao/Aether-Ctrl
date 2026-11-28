@@ -1,7 +1,9 @@
 {
   "metadata": {
-    "artifact_version": "1.0.0",
+    "artifact_version": "1.0.1",
     "execution_mode": "simulated_android_multi_device",
+    "table3_fidelity_method": "kl_calibrated_surrogate_projection",
+    "archived_metadata_note": "Disclosure fields synchronized with PROVENANCE.json; all numerical results below are unchanged from the original Colab T4 run.",
     "mode": "full",
     "seed": 42,
     "n_trials": 3,

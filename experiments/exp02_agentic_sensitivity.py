@@ -204,6 +204,9 @@ def run_exp02(
 
     return {
         "calibration_source": tables.source,
+        "hf_model_id": tables.hf_model_id,
+        "hf_model_revision": tables.hf_model_revision,
+        "table3_fidelity_method": "kl_calibrated_surrogate_projection",
         "kv_proj_param_fraction_pct": round(100.0 * model_spec.kv_proj_fraction_of_layer(), 2),
         "median_pairwise_amplification_ratio": round(float(np.median(ratios)), 3),
         "assumption_a1": {

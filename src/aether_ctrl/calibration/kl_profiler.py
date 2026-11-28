@@ -56,6 +56,8 @@ class CalibrationTables:
     kv_2bit_penalty_gen: np.ndarray  # (L,) extra KL if W_K/W_V unlocked to 2-bit
     kv_2bit_penalty_agt: np.ndarray  # (L,) extra KL if W_K/W_V unlocked to 2-bit
     source: str                # "real_gpu_kl" | "calibrated_analytical"
+    hf_model_id: Optional[str] = None
+    hf_model_revision: Optional[str] = None
 
 
 def build_calibrated_tables(num_layers: int, seed: int = 42) -> CalibrationTables:
@@ -278,6 +280,8 @@ class KLProfiler:
 
         kv_pen_gen = np.mean(delta_e_gen[:, :2, 0], axis=1) * 1.4
         kv_pen_agt = np.mean(delta_e_agt[:, :2, 0], axis=1) * 2.1
+        hf_model_id = getattr(self.model.config, "_name_or_path", None)
+        hf_model_revision = getattr(self.model.config, "_commit_hash", None)
         return CalibrationTables(
             num_layers=self.L,
             delta_e_gen=delta_e_gen,
@@ -287,4 +291,6 @@ class KLProfiler:
             kv_2bit_penalty_gen=kv_pen_gen,
             kv_2bit_penalty_agt=kv_pen_agt,
             source="real_gpu_kl_qwen2.5_3b",
+            hf_model_id=hf_model_id,
+            hf_model_revision=hf_model_revision,
         )
