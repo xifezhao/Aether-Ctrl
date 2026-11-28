@@ -1,0 +1,74 @@
+# GQA Transformer model architectures matching Section 2.1, Section 3.2, and Section 7.1.
+
+models:
+  llama_3_2_3b:
+    display_name: "Llama-3.2-3B-Instruct"
+    hf_id: "meta-llama/Llama-3.2-3B-Instruct"
+    open_hf_fallback: "Qwen/Qwen2.5-3B-Instruct"
+    num_layers: 28                  # L = 28
+    d_model: 3072
+    n_heads: 24
+    n_kv_heads: 8                   # N_kv = 8 (GQA 3:1)
+    d_head: 128                     # d_k = 128
+    d_ff: 8192                      # SwiGLU intermediate dim
+    vocab_size: 128256
+    embed_bits: 8                   # INT8/mmap resident embedding
+    lm_head_bits: 4                 # Locked 4-bit lm_head
+    kv_proj_locked_bits: 3          # Locked W_K, W_V >= 3-bit
+    kv_cache_bytes_per_elem: 2      # FP16 KV cache
+    runtime_buffer_gib: 0.35        # M_rt (GiB)
+    fallback_model_key: "llama_3_2_1b"
+
+  qwen3_4b:
+    display_name: "Qwen3-4B-Instruct"
+    hf_id: "Qwen/Qwen2.5-3B-Instruct"
+    open_hf_fallback: "Qwen/Qwen2.5-3B-Instruct"
+    num_layers: 36                  # L = 36
+    d_model: 2560
+    n_heads: 32
+    n_kv_heads: 8                   # N_kv = 8 (GQA 4:1)
+    d_head: 128
+    d_ff: 9728
+    vocab_size: 151936
+    embed_bits: 8
+    lm_head_bits: 4
+    kv_proj_locked_bits: 3
+    kv_cache_bytes_per_elem: 2
+    runtime_buffer_gib: 0.40
+    fallback_model_key: "llama_3_2_1b"
+
+  llama_3_1_8b:
+    display_name: "Llama-3.1-8B-Instruct"
+    hf_id: "meta-llama/Llama-3.1-8B-Instruct"
+    open_hf_fallback: "Qwen/Qwen2.5-3B-Instruct"
+    num_layers: 32
+    d_model: 4096
+    n_heads: 32
+    n_kv_heads: 8
+    d_head: 128
+    d_ff: 14336
+    vocab_size: 128256
+    embed_bits: 8
+    lm_head_bits: 4
+    kv_proj_locked_bits: 3
+    kv_cache_bytes_per_elem: 2
+    runtime_buffer_gib: 0.55
+    fallback_model_key: "llama_3_2_1b"
+
+  llama_3_2_1b:
+    display_name: "Llama-3.2-1B-Instruct (Fallback)"
+    hf_id: "meta-llama/Llama-3.2-1B-Instruct"
+    open_hf_fallback: "Qwen/Qwen2.5-1.5B-Instruct"
+    num_layers: 16
+    d_model: 2048
+    n_heads: 32
+    n_kv_heads: 8
+    d_head: 64
+    d_ff: 8192
+    vocab_size: 128256
+    embed_bits: 8
+    lm_head_bits: 4
+    kv_proj_locked_bits: 4
+    kv_cache_bytes_per_elem: 2
+    runtime_buffer_gib: 0.22
+    fallback_model_key: null

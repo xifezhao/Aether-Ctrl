@@ -1,0 +1,4 @@
+idx,policy,total,upward
+1,no_hyst,247.7,4.3
+2,dwell_guard,5.3,0.0
+3,steady_guard,5.3,0.0

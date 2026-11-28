@@ -1,0 +1,4 @@
+idx,policy,p95,p99
+1,naive,477.8,509.2
+2,plus_lambda_sw,241.3,285.2
+3,full_mlock_madvise,47.3,48.9

@@ -1,0 +1,24 @@
+# Python / virtualenvs
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Build binaries & archives
+cpp/bench_controller
+cpp/build/
+*.o
+*.so
+*.dylib
+*.tar.gz
+*.zip
+
+# OS / editor clutter
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

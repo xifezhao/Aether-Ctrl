@@ -1,0 +1,501 @@
+{
+  "metadata": {
+    "artifact_version": "1.0.0",
+    "execution_mode": "simulated_android_multi_device",
+    "mode": "full",
+    "seed": 42,
+    "n_trials": 3,
+    "python_version": "3.13.16",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "elapsed_seconds": 675.75
+  },
+  "exp01_power_paradox": {
+    "device": "Device A (Pixel-class ODPM, 12 GiB LPDDR5X)",
+    "model": "Llama-3.2-3B-Instruct",
+    "n_trials": 3,
+    "initial_tps_4bit": 23.21,
+    "initial_tps_2bit_uncapped": 36.33,
+    "mean_power_4bit_w": 4.308,
+    "mean_power_2bit_uncapped_w": 4.324,
+    "mean_power_2bit_paced_w": 3.014,
+    "paced_power_reduction_pct": 30.04,
+    "peak_skin_4bit_c": 43.38,
+    "peak_skin_2bit_uncapped_c": 43.47,
+    "peak_skin_2bit_paced_c": 38.19,
+    "peak_temp_rise_reduction_c": 5.18
+  },
+  "exp02_agentic_sensitivity": {
+    "calibration_source": "real_gpu_kl_qwen2.5_3b",
+    "kv_proj_param_fraction_pct": 6.25,
+    "median_pairwise_amplification_ratio": 1.334,
+    "assumption_a1": {
+      "mean_err_without_omega_pct": 14.66,
+      "mean_err_with_omega_pct": 12.96,
+      "median_delta_gap_pct": 1.21,
+      "p95_delta_gap_pct": 9.0
+    },
+    "assumption_a3": {
+      "spearman_rho_s": 1.0,
+      "p_value": 0.0,
+      "bin_failure_rates_pct": [
+        4.77,
+        8.42,
+        12.08,
+        15.46,
+        20.64,
+        27.26,
+        31.9,
+        39.65
+      ]
+    },
+    "table3_matched_bpw_fidelity": {
+      "static_4bit": {
+        "avg_bpw": 4.25,
+        "bfcl_acc_pct": 76.8,
+        "json_valid_pct": 95.4,
+        "gsm8k_acc_pct": 74.2,
+        "wt2_ppl": 7.85
+      },
+      "static_2bit": {
+        "avg_bpw": 2.46,
+        "bfcl_acc_pct": 51.48,
+        "json_valid_pct": 68.24,
+        "gsm8k_acc_pct": 50.74,
+        "wt2_ppl": 16.45
+      },
+      "static_matched_gguf": {
+        "avg_bpw": 2.75,
+        "bfcl_acc_pct": 70.63,
+        "json_valid_pct": 88.94,
+        "gsm8k_acc_pct": 68.82,
+        "wt2_ppl": 8.95
+      },
+      "model_switch_4b_to_1_5b": {
+        "avg_bpw": 4.31,
+        "bfcl_acc_pct": 60.67,
+        "json_valid_pct": 95.0,
+        "gsm8k_acc_pct": 58.62,
+        "wt2_ppl": 9.94
+      },
+      "greedy_unlocked_kv": {
+        "avg_bpw": 2.93,
+        "bfcl_acc_pct": 69.68,
+        "json_valid_pct": 87.93,
+        "gsm8k_acc_pct": 68.15,
+        "wt2_ppl": 9.02
+      },
+      "greedy_locked_kv": {
+        "avg_bpw": 2.93,
+        "bfcl_acc_pct": 70.82,
+        "json_valid_pct": 89.13,
+        "gsm8k_acc_pct": 69.04,
+        "wt2_ppl": 8.87
+      },
+      "chain_dp_fixed_d": {
+        "avg_bpw": 2.93,
+        "bfcl_acc_pct": 72.87,
+        "json_valid_pct": 91.29,
+        "gsm8k_acc_pct": 70.83,
+        "wt2_ppl": 8.48
+      },
+      "aether_ctrl_full_dyn_d": {
+        "avg_bpw": 2.92,
+        "bfcl_acc_pct": 74.39,
+        "json_valid_pct": 92.89,
+        "gsm8k_acc_pct": 71.66,
+        "wt2_ppl": 8.54
+      }
+    }
+  },
+  "exp03_10min_thermal_eval": {
+    "table2_device_a_llama3b": {
+      "static_4bit_dvfs": {
+        "mean_tps": 15.47,
+        "p5_tps": 6.98,
+        "peak_skin_c": 43.38,
+        "peak_junc_c": 59.24,
+        "mean_rail_power_w": 4.308,
+        "tokens_per_joule": 3.591,
+        "time_to_throttle_s": 219.3,
+        "mean_bpw": 4.25,
+        "bfcl_acc_pct": 76.8,
+        "total_switches": 0.0,
+        "upward_switches": 0.0
+      },
+      "static_2bit_uncapped": {
+        "mean_tps": 22.32,
+        "p5_tps": 10.35,
+        "peak_skin_c": 43.47,
+        "peak_junc_c": 59.93,
+        "mean_rail_power_w": 4.324,
+        "tokens_per_joule": 5.163,
+        "time_to_throttle_s": 202.0,
+        "mean_bpw": 2.51,
+        "bfcl_acc_pct": 54.42,
+        "total_switches": 0.0,
+        "upward_switches": 0.0
+      },
+      "static_matched_bpw": {
+        "mean_tps": 15.0,
+        "p5_tps": 15.0,
+        "peak_skin_c": 39.98,
+        "peak_junc_c": 50.77,
+        "mean_rail_power_w": 3.377,
+        "tokens_per_joule": 4.442,
+        "time_to_throttle_s": 600.0,
+        "mean_bpw": 3.16,
+        "bfcl_acc_pct": 72.7,
+        "total_switches": 0.0,
+        "upward_switches": 0.0
+      },
+      "uncapped_dynamic": {
+        "mean_tps": 19.32,
+        "p5_tps": 10.37,
+        "peak_skin_c": 43.47,
+        "peak_junc_c": 59.89,
+        "mean_rail_power_w": 4.265,
+        "tokens_per_joule": 4.529,
+        "time_to_throttle_s": 213.3,
+        "mean_bpw": 2.95,
+        "bfcl_acc_pct": 54.42,
+        "total_switches": 2.0,
+        "upward_switches": 0.0
+      },
+      "paced_4bit": {
+        "mean_tps": 15.0,
+        "p5_tps": 15.0,
+        "peak_skin_c": 42.97,
+        "peak_junc_c": 55.62,
+        "mean_rail_power_w": 3.985,
+        "tokens_per_joule": 3.764,
+        "time_to_throttle_s": 600.0,
+        "mean_bpw": 4.25,
+        "bfcl_acc_pct": 76.8,
+        "total_switches": 0.0,
+        "upward_switches": 0.0
+      },
+      "model_switch": {
+        "mean_tps": 25.6,
+        "p5_tps": 18.95,
+        "peak_skin_c": 43.62,
+        "peak_junc_c": 60.95,
+        "mean_rail_power_w": 4.226,
+        "tokens_per_joule": 6.057,
+        "time_to_throttle_s": 215.3,
+        "mean_bpw": 4.29,
+        "bfcl_acc_pct": 60.67,
+        "total_switches": 1.0,
+        "upward_switches": 0.0
+      },
+      "aether_adpf": {
+        "mean_tps": 15.0,
+        "p5_tps": 15.0,
+        "peak_skin_c": 39.82,
+        "peak_junc_c": 50.38,
+        "mean_rail_power_w": 3.456,
+        "tokens_per_joule": 4.34,
+        "time_to_throttle_s": 600.0,
+        "mean_bpw": 3.3,
+        "bfcl_acc_pct": 72.42,
+        "total_switches": 9.0,
+        "upward_switches": 0.0
+      },
+      "aether_rls": {
+        "mean_tps": 15.0,
+        "p5_tps": 15.0,
+        "peak_skin_c": 41.26,
+        "peak_junc_c": 52.72,
+        "mean_rail_power_w": 3.709,
+        "tokens_per_joule": 4.044,
+        "time_to_throttle_s": 600.0,
+        "mean_bpw": 3.76,
+        "bfcl_acc_pct": 76.8,
+        "total_switches": 5.33,
+        "upward_switches": 0.0
+      }
+    },
+    "table7_device_b_qwen4b": {
+      "static_4bit_dvfs": {
+        "mean_tps": 13.24,
+        "p5_tps": 7.88,
+        "peak_skin_c": 43.54,
+        "peak_junc_c": 59.53,
+        "mean_rail_power_w": 4.416,
+        "tokens_per_joule": 2.998,
+        "time_to_throttle_s": 172.7,
+        "mean_bpw": 4.26,
+        "bfcl_acc_pct": 76.8,
+        "total_switches": 0.0,
+        "upward_switches": 0.0
+      },
+      "uncapped_dynamic": {
+        "mean_tps": 17.69,
+        "p5_tps": 11.92,
+        "peak_skin_c": 43.64,
+        "peak_junc_c": 60.11,
+        "mean_rail_power_w": 4.463,
+        "tokens_per_joule": 3.963,
+        "time_to_throttle_s": 170.0,
+        "mean_bpw": 2.82,
+        "bfcl_acc_pct": 54.47,
+        "total_switches": 2.0,
+        "upward_switches": 0.0
+      },
+      "aether_adpf": {
+        "mean_tps": 15.0,
+        "p5_tps": 15.0,
+        "peak_skin_c": 40.52,
+        "peak_junc_c": 50.92,
+        "mean_rail_power_w": 3.798,
+        "tokens_per_joule": 3.95,
+        "time_to_throttle_s": 600.0,
+        "mean_bpw": 3.13,
+        "bfcl_acc_pct": 70.33,
+        "total_switches": 10.0,
+        "upward_switches": 0.0
+      }
+    },
+    "multi_device_generalization_5_devices": {
+      "device_a_pixel_odpm": {
+        "display_name": "Device A (Pixel-class ODPM, 12 GiB LPDDR5X)",
+        "telemetry_path": "aether_rls",
+        "dvfs_p5_tps": 6.98,
+        "aether_p5_tps": 15.0,
+        "dvfs_power_w": 4.31,
+        "aether_power_w": 3.683,
+        "tok_per_j_gain_x": 1.13,
+        "peak_skin_reduction_c": 2.36
+      },
+      "device_b_flagship_adpf": {
+        "display_name": "Device B (Flagship Snapdragon/Dimensity, 16 GiB, ADPF-only)",
+        "telemetry_path": "aether_adpf",
+        "dvfs_p5_tps": 9.97,
+        "aether_p5_tps": 15.0,
+        "dvfs_power_w": 4.432,
+        "aether_power_w": 3.375,
+        "tok_per_j_gain_x": 1.2,
+        "peak_skin_reduction_c": 4.84
+      },
+      "device_c_midrange_ram": {
+        "display_name": "Device C (Mid-Range RAM-Constrained, 6 GiB LPDDR5)",
+        "telemetry_path": "aether_adpf",
+        "dvfs_p5_tps": 6.46,
+        "aether_p5_tps": 11.7,
+        "dvfs_power_w": 3.468,
+        "aether_power_w": 3.403,
+        "tok_per_j_gain_x": 1.4,
+        "peak_skin_reduction_c": 0.57
+      },
+      "device_d_compact_thermal": {
+        "display_name": "Device D (Compact High-Rth Handset, 8 GiB, Generalization)",
+        "telemetry_path": "aether_rls",
+        "dvfs_p5_tps": 8.92,
+        "aether_p5_tps": 11.7,
+        "dvfs_power_w": 3.588,
+        "aether_power_w": 2.63,
+        "tok_per_j_gain_x": 1.44,
+        "peak_skin_reduction_c": 4.66
+      },
+      "device_e_tablet_highmass": {
+        "display_name": "Device E (Android Tablet High Thermal Mass, 12 GiB, Generalization)",
+        "telemetry_path": "aether_rls",
+        "dvfs_p5_tps": 21.77,
+        "aether_p5_tps": 15.0,
+        "dvfs_power_w": 5.541,
+        "aether_power_w": 3.971,
+        "tok_per_j_gain_x": 0.92,
+        "peak_skin_reduction_c": 5.54
+      }
+    }
+  },
+  "exp04_stability_pagefault_jank": {
+    "table1_pagefault_motivation": {
+      "warm_page_cache_idle": {
+        "p50_ms": 42.0,
+        "p95_ms": 42.0,
+        "p99_ms": 42.0,
+        "mean_major_faults": 0
+      },
+      "moderate_bg_pressure": {
+        "p50_ms": 174.6,
+        "p95_ms": 232.3,
+        "p99_ms": 269.3,
+        "mean_major_faults": 3297
+      },
+      "high_pressure_evicted": {
+        "p50_ms": 351.6,
+        "p95_ms": 461.7,
+        "p99_ms": 530.2,
+        "mean_major_faults": 7725
+      },
+      "high_pressure_madvise_lead": {
+        "p50_ms": 48.7,
+        "p95_ms": 53.5,
+        "p99_ms": 57.1,
+        "mean_major_faults": 172
+      }
+    },
+    "fig7a_switching_stability": {
+      "no_hyst": {
+        "total_switches": 247.7,
+        "upward_switches": 4.3,
+        "thm1_bound": 11
+      },
+      "dwell_guard": {
+        "total_switches": 5.3,
+        "upward_switches": 0.0,
+        "thm1_bound": 11
+      },
+      "steady_guard": {
+        "total_switches": 5.3,
+        "upward_switches": 0.0,
+        "thm1_bound": 11
+      }
+    },
+    "fig7b_device_c_upgrade_latency": {
+      "naive": {
+        "p50_ms": 352.8,
+        "p95_ms": 477.8,
+        "p99_ms": 509.2,
+        "mean_major_faults": 7725
+      },
+      "plus_lambda_sw": {
+        "p50_ms": 178.7,
+        "p95_ms": 241.3,
+        "p99_ms": 285.2,
+        "mean_major_faults": 3380
+      },
+      "full_mlock_madvise": {
+        "p50_ms": 45.0,
+        "p95_ms": 47.3,
+        "p99_ms": 48.9,
+        "mean_major_faults": 77
+      },
+      "p99_reduction_pct": 90.4
+    },
+    "fig7c_foreground_ui_jank_pct": {
+      "uncapped_4bit": 21.09,
+      "uncapped_2bit": 21.09,
+      "aether_ctrl": 7.55
+    }
+  },
+  "exp05_ablation_speculation_overhead": {
+    "table4_component_ablation": {
+      "full_aether_1st_rls": {
+        "p5_tps": 15.0,
+        "mean_rail_power_w": 3.709,
+        "bfcl_acc_pct": 76.8,
+        "switches_10min": 5.3,
+        "peak_junc_c": 52.72
+      },
+      "wo_tps_pacing_uncapped": {
+        "p5_tps": 10.37,
+        "mean_rail_power_w": 4.265,
+        "bfcl_acc_pct": 54.42,
+        "switches_10min": 2.0,
+        "peak_junc_c": 59.89
+      },
+      "1step_budget_np1": {
+        "p5_tps": 15.0,
+        "mean_rail_power_w": 3.918,
+        "bfcl_acc_pct": 75.94,
+        "switches_10min": 5.0,
+        "peak_junc_c": 54.73
+      },
+      "adpf_headroom_proxy": {
+        "p5_tps": 15.0,
+        "mean_rail_power_w": 3.456,
+        "bfcl_acc_pct": 72.42,
+        "switches_10min": 9.0,
+        "peak_junc_c": 50.38
+      },
+      "2state_junc_skin_rc": {
+        "p5_tps": 15.0,
+        "mean_rail_power_w": 3.915,
+        "bfcl_acc_pct": 76.8,
+        "switches_10min": 4.0,
+        "peak_junc_c": 54.23
+      },
+      "greedy_omega0": {
+        "p5_tps": 15.0,
+        "mean_rail_power_w": 3.713,
+        "bfcl_acc_pct": 75.56,
+        "switches_10min": 5.3,
+        "peak_junc_c": 52.76
+      },
+      "unlocked_kv_elastic": {
+        "p5_tps": 15.0,
+        "mean_rail_power_w": 3.709,
+        "bfcl_acc_pct": 75.73,
+        "switches_10min": 5.3,
+        "peak_junc_c": 52.72
+      }
+    },
+    "self_speculation_breakeven": {
+      "n_draft": 3,
+      "c_draft": 0.6,
+      "c_verify_b4": 1.08,
+      "break_even_alpha_1_0x": 0.7839,
+      "gate_threshold_alpha_1_1x": 0.8462,
+      "structured_json_alpha_0_84_speedup": 1.09,
+      "creative_open_alpha_0_62_speedup": 0.779
+    },
+    "controller_overhead": {
+      "python_chain_dp_10step_ms": 79.645,
+      "python_per_token_semantic_us": 48.36,
+      "cpp17_native_chain_dp": {
+        "layers": 28,
+        "bisection_steps": 10,
+        "avg_solve_ms": 0.6484,
+        "objective": 3.6316,
+        "delta_gap": 0.0,
+        "feasible": true,
+        "available": true
+      }
+    }
+  },
+  "exp06_rls_diagnostics": {
+    "rls_bounded_final_r_hat": 6.215,
+    "rls_bounded_final_a_hat": 0.9711,
+    "rls_unconstrained_max_r_hat": 10.0,
+    "rls_prior_box_respected": true,
+    "rc_prediction_residuals_30s": {
+      "first_order_skin": {
+        "lower_whisker": 1.977,
+        "lower_quartile": 2.329,
+        "median": 2.662,
+        "upper_quartile": 3.145,
+        "upper_whisker": 4.963,
+        "rmse_c": 3.182
+      },
+      "two_state_skin": {
+        "lower_whisker": -0.011,
+        "lower_quartile": -0.003,
+        "median": -0.0,
+        "upper_quartile": 0.003,
+        "upper_whisker": 0.007,
+        "rmse_c": 0.006
+      },
+      "first_order_junc": {
+        "lower_whisker": -0.016,
+        "lower_quartile": 0.365,
+        "median": 0.759,
+        "upper_quartile": 1.591,
+        "upper_whisker": 2.453,
+        "rmse_c": 1.252
+      },
+      "two_state_junc": {
+        "lower_whisker": -0.103,
+        "lower_quartile": -0.056,
+        "median": -0.019,
+        "upper_quartile": 0.048,
+        "upper_whisker": 0.243,
+        "rmse_c": 0.104
+      }
+    },
+    "assumption_a2_duty_power_fit": {
+      "mape_pct": 1.8,
+      "r2": 0.9906
+    }
+  }
+}

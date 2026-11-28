@@ -1,0 +1,33 @@
+# Default AETHER-Ctrl runtime, thermal-prior, and offline calibration hyperparameters
+# Matches Appendix C.1 Table 6 in the manuscript.
+
+control_period_s: 2.0               # Delta t_c (s)
+dwell_interval_s: 60.0              # Delta t_hys (s), m_hys = 30
+horizon_steps: 60                   # N_p (steps, 120 s ~ 1-2x R_th * C_th)
+target_tps: 15.0                    # TPS_tgt (tok/s)
+difficulty_bins: 8                  # K_D
+entropy_ema_alpha: 0.20             # alpha_ema
+difficulty_weights: [0.60, 0.25, 0.15]  # (omega_1, omega_2, omega_3)
+switching_aversion_chi: 0.30        # chi_sw (dimensionless)
+bisection_steps: 10                 # Lagrangian dual multiplier search steps
+thermal_prior_box:
+  a_min: 0.950
+  a_max: 0.995
+  r_min: 5.0                        # K/W
+  r_max: 14.0                       # K/W
+rls:
+  excitation_threshold_w: 0.30      # P_exc (W)
+  forgetting_factor: 0.98           # gamma_rls
+  cov_reset_trace_max: 25.0
+disturbance_bounds:
+  delta_p_max_w: 0.40               # Delta P_max (W)
+  delta_p_d_w: 0.20                 # Delta P_D (W)
+calibration:
+  general_seqs: 128
+  agentic_seqs: 128
+  group_size: 128
+  metadata_mode: "fp8_fp16_two_level"  # nu_meta in {0.1875, 0.2500, 0.3125}
+speculation:
+  n_draft: 3
+  speedup_gate: 1.10
+  ema_alpha: 0.15

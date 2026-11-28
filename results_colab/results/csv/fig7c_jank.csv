@@ -1,0 +1,4 @@
+idx,method,jank
+1,uncapped_4bit,21.09
+2,uncapped_2bit,21.09
+3,aether_ctrl,7.55

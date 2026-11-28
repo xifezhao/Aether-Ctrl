@@ -1,0 +1,173 @@
+# Multi-device generalized Android hardware profiles for physics-grounded simulation.
+# Covers all 3 paper devices (A, B, C) plus 2 generalization devices (D, E).
+
+devices:
+  device_a_pixel_odpm:
+    display_name: "Device A (Pixel-class ODPM, 12 GiB LPDDR5X)"
+    soc_class: "flagship_odpm"
+    has_odpm: true
+    has_adpf: true
+    ram_total_gib: 12.0
+    ram_avail_gib: 4.5
+    os_page_size_bytes: 16384       # Android 15/16 16 KiB page size
+    rlimit_memlock_mib: 1536.0
+    ambient_temp_c: 23.0
+    initial_skin_temp_c: 28.0
+    initial_junc_temp_c: 34.0
+    t_skin_max_c: 42.5              # T_max / T_hi for controller
+    t_skin_throttle_c: 43.0         # OS vendor thermal governor trigger
+    t_junc_max_c: 72.0
+    # 2-state Cauer RC thermal parameters (Appendix B.2, Eq. 36-37)
+    # Effective steady-state R_th = R_sa = 7.6 K/W (within [5, 14] prior box)
+    r_js_k_per_w: 3.1               # Junction-to-skin thermal resistance (K/W)
+    r_sa_k_per_w: 5.2               # Skin-to-ambient thermal resistance (K/W)
+    c_j_j_per_k: 4.5                # Silicon die thermal capacitance (J/K, fast ~14s)
+    c_s_j_per_k: 34.0               # Chassis/skin thermal capacitance (J/K, slow ~177s)
+    # Power model (Eq. 8-9)
+    p_idle_w: 0.75
+    p_act_w: 0.85
+    e_mem_j_per_gb: 0.082           # LPDDR5X marginal energy per GiB transferred
+    e_cmp_j_per_token_base: 0.018   # Compute energy per token (J/tok)
+    wakeup_overhead_w: 0.08         # Mild low-duty-cycle wake-up residual
+    # LPDDR5X devfreq OPPs: [freq_ghz, sustained_bw_gb_s]
+    opps:
+      - [4.2, 42.0]
+      - [3.7, 36.5]
+      - [3.2, 31.0]
+      - [2.7, 25.5]
+      - [2.1, 19.5]
+      - [1.5, 14.0]
+    ufs_read_bw_mb_s: 1200.0
+    ui_refresh_hz: 120
+
+  device_b_flagship_adpf:
+    display_name: "Device B (Flagship Snapdragon/Dimensity, 16 GiB, ADPF-only)"
+    soc_class: "flagship_high_bw"
+    has_odpm: false
+    has_adpf: true
+    ram_total_gib: 16.0
+    ram_avail_gib: 6.0
+    os_page_size_bytes: 16384
+    rlimit_memlock_mib: 512.0       # Unprivileged app cap
+    ambient_temp_c: 23.0
+    initial_skin_temp_c: 28.0
+    initial_junc_temp_c: 34.0
+    t_skin_max_c: 42.5
+    t_skin_throttle_c: 43.0
+    t_junc_max_c: 75.0
+    r_js_k_per_w: 2.8
+    r_sa_k_per_w: 4.9
+    c_j_j_per_k: 4.2
+    c_s_j_per_k: 32.0
+    p_idle_w: 0.80
+    p_act_w: 0.90
+    e_mem_j_per_gb: 0.078
+    e_cmp_j_per_token_base: 0.017
+    wakeup_overhead_w: 0.09
+    opps:
+      - [4.8, 52.0]
+      - [4.2, 45.0]
+      - [3.7, 38.5]
+      - [3.2, 32.0]
+      - [2.7, 26.0]
+      - [2.1, 20.0]
+    ufs_read_bw_mb_s: 1600.0
+    ui_refresh_hz: 120
+
+  device_c_midrange_ram:
+    display_name: "Device C (Mid-Range RAM-Constrained, 6 GiB LPDDR5)"
+    soc_class: "midrange_ram_limited"
+    has_odpm: false
+    has_adpf: true
+    ram_total_gib: 6.0
+    ram_avail_gib: 2.35             # Tight working-set ceiling stressing Phi_RAM
+    os_page_size_bytes: 4096
+    rlimit_memlock_mib: 64.0        # Strict unprivileged Android cap
+    ambient_temp_c: 23.0
+    initial_skin_temp_c: 28.0
+    initial_junc_temp_c: 33.5
+    t_skin_max_c: 41.5
+    t_skin_throttle_c: 42.0
+    t_junc_max_c: 70.0
+    r_js_k_per_w: 3.5
+    r_sa_k_per_w: 6.0
+    c_j_j_per_k: 3.8
+    c_s_j_per_k: 28.0
+    p_idle_w: 0.65
+    p_act_w: 0.72
+    e_mem_j_per_gb: 0.092
+    e_cmp_j_per_token_base: 0.020
+    wakeup_overhead_w: 0.07
+    opps:
+      - [3.2, 28.0]
+      - [2.7, 23.5]
+      - [2.1, 18.5]
+      - [1.5, 13.0]
+    ufs_read_bw_mb_s: 650.0         # Slower UFS 3.1 flash -> heavier major page faults
+    ui_refresh_hz: 60
+
+  device_d_compact_thermal:
+    display_name: "Device D (Compact High-Rth Handset, 8 GiB, Generalization)"
+    soc_class: "compact_thermal_tight"
+    has_odpm: true
+    has_adpf: true
+    ram_total_gib: 8.0
+    ram_avail_gib: 3.4
+    os_page_size_bytes: 4096
+    rlimit_memlock_mib: 256.0
+    ambient_temp_c: 25.0            # Warmer ambient room
+    initial_skin_temp_c: 29.0
+    initial_junc_temp_c: 35.0
+    t_skin_max_c: 42.0
+    t_skin_throttle_c: 42.5
+    t_junc_max_c: 72.0
+    r_js_k_per_w: 3.8
+    r_sa_k_per_w: 6.8               # Compact body -> higher R_th
+    c_j_j_per_k: 3.4
+    c_s_j_per_k: 23.0               # Lower thermal mass -> faster heating
+    p_idle_w: 0.70
+    p_act_w: 0.80
+    e_mem_j_per_gb: 0.085
+    e_cmp_j_per_token_base: 0.018
+    wakeup_overhead_w: 0.08
+    opps:
+      - [4.2, 40.0]
+      - [3.7, 34.5]
+      - [3.2, 29.0]
+      - [2.7, 23.5]
+      - [2.1, 18.0]
+    ufs_read_bw_mb_s: 1000.0
+    ui_refresh_hz: 120
+
+  device_e_tablet_highmass:
+    display_name: "Device E (Android Tablet High Thermal Mass, 12 GiB, Generalization)"
+    soc_class: "tablet_large_chassis"
+    has_odpm: true
+    has_adpf: true
+    ram_total_gib: 12.0
+    ram_avail_gib: 5.5
+    os_page_size_bytes: 16384
+    rlimit_memlock_mib: 1536.0
+    ambient_temp_c: 23.0
+    initial_skin_temp_c: 27.0
+    initial_junc_temp_c: 32.0
+    t_skin_max_c: 42.5
+    t_skin_throttle_c: 43.0
+    t_junc_max_c: 75.0
+    r_js_k_per_w: 2.5
+    r_sa_k_per_w: 3.9               # Large surface area -> lower R_th
+    c_j_j_per_k: 5.0
+    c_s_j_per_k: 58.0               # Large chassis -> high thermal mass
+    p_idle_w: 0.90
+    p_act_w: 0.95
+    e_mem_j_per_gb: 0.076
+    e_cmp_j_per_token_base: 0.016
+    wakeup_overhead_w: 0.08
+    opps:
+      - [4.2, 44.0]
+      - [3.7, 38.0]
+      - [3.2, 32.0]
+      - [2.7, 26.0]
+      - [2.1, 20.0]
+    ufs_read_bw_mb_s: 1400.0
+    ui_refresh_hz: 120
