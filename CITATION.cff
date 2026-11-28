@@ -1,11 +1,19 @@
 cff-version: 1.2.0
-message: "If you use AETHER-Ctrl in your research, please cite this paper and artifact."
+message: "If you use AETHER-Ctrl in your research, please cite this software artifact."
 title: "AETHER-Ctrl: Taming Mobile LLM Thermal Throttling via Throughput-Capped Predictive Bit-Width Control and Chain-DP Allocation"
 type: software
-version: "1.0.0"
+version: "1.0.1"
 date-released: "2026-11-28"
 license: "Apache-2.0"
 repository-code: "https://github.com/xifezhao/Aether-Ctrl"
+authors:
+  - name: "AETHER-Ctrl Authors"
+    alias: "xifezhao"
+abstract: >-
+  Reproducibility artifact for AETHER-Ctrl, combining a physics-grounded multi-device
+  Android thermal/DVFS/page-fault simulator, a native C++17 32-state Lagrangian Chain-DP
+  solver, and PyTorch GPU end-to-end KL calibration with KL-projected task fidelity analysis.
+  Note: Pre-review research artifact; formal DOI/arXiv identifier will be added upon publication.
 keywords:
   - mobile LLM inference
   - thermal throttling

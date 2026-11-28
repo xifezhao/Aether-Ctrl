@@ -6,8 +6,10 @@ Executes exp01–exp06, writes complete JSON summary + PGFPlots CSVs + LaTeX tab
 from __future__ import annotations
 
 import argparse
+import datetime
 import json
 import platform
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -81,15 +83,46 @@ def main() -> None:
     t_start = time.perf_counter()
     print(f"[AETHER-Ctrl] Starting {args.mode} evaluation suite (seed={args.seed}, trials={n_trials}) ...")
 
+    # Collect runtime & GPU provenance for full auditability
+    git_commit = "unknown"
+    try:
+        git_commit = subprocess.check_output(
+            ["git", "-C", str(REPO_ROOT), "rev-parse", "--short", "HEAD"],
+            stderr=subprocess.DEVNULL,
+            text=True,
+        ).strip()
+    except Exception:
+        pass
+
+    gpu_name = None
+    cuda_version = None
+    torch_version = None
+    try:
+        import torch  # type: ignore
+
+        torch_version = torch.__version__
+        cuda_version = torch.version.cuda
+        if torch.cuda.is_available():
+            gpu_name = torch.cuda.get_device_name(0)
+    except Exception:
+        pass
+
     summary = {
         "metadata": {
-            "artifact_version": "1.0.0",
+            "artifact_version": "1.0.1",
             "execution_mode": "simulated_android_multi_device",
+            "table3_fidelity_method": "kl_calibrated_surrogate_projection",
             "mode": args.mode,
+            "use_gpu_model": bool(args.use_gpu_model),
             "seed": args.seed,
             "n_trials": n_trials,
+            "timestamp_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+            "git_commit": git_commit,
             "python_version": platform.python_version(),
             "platform": platform.platform(),
+            "torch_version": torch_version,
+            "cuda_version": cuda_version,
+            "gpu_name": gpu_name,
         }
     }
 

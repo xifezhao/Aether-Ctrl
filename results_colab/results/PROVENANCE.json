@@ -1,0 +1,34 @@
+{
+  "archived_run_id": "colab-aether-t4-v2",
+  "recorded_at_utc": "2026-11-28T13:35:00Z",
+  "execution_environment": {
+    "provider": "Google Colab (via google-colab-cli)",
+    "gpu_accelerator": "NVIDIA Tesla T4 (16 GiB VRAM)",
+    "host_platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "python_version": "3.13.16"
+  },
+  "exact_command": "python3 experiments/run_all.py --mode full --seed 42 --output-dir results --use-gpu-model",
+  "elapsed_seconds": 675.75,
+  "calibration_provenance": {
+    "calibration_source": "real_gpu_kl_qwen2.5_3b",
+    "hf_model_id": "Qwen/Qwen2.5-3B-Instruct",
+    "hf_model_revision": "not_recorded_in_v1_run (captured automatically in run_all.py >= v1.0.1)",
+    "tensors_loaded": "434/434 FP16 weight tensors on CUDA",
+    "what_was_measured_on_gpu": "Single-module 2/3/4-bit end-to-end logits KL (Delta E_u^gen, Delta E_u^agt) and sampled adjacent pairwise 2-bit KL interactions (Omega_uv) via real PyTorch forward passes.",
+    "what_is_surrogate_projected": "Table 3 downstream BFCL, strict JSON validity, GSM8K, and WikiText-2 PPL scores are projected from the GPU-measured KL tables via AgenticEvaluator's calibrated exponential degradation model (kl_calibrated_surrogate_projection), NOT direct full-dataset benchmark inference."
+  },
+  "android_simulation_scope": {
+    "execution_mode": "simulated_android_multi_device",
+    "devices_evaluated": [
+      "Device A (Pixel-class ODPM, 12 GiB LPDDR5X)",
+      "Device B (Flagship Snapdragon/Dimensity, 16 GiB, ADPF-only)",
+      "Device C (Mid-Range RAM-Constrained, 6 GiB LPDDR5)",
+      "Device D (Compact High-Rth Handset, 8 GiB, Generalization)",
+      "Device E (Android Tablet High Thermal Mass, 12 GiB, Generalization)"
+    ]
+  },
+  "pre_run_verification": {
+    "pytest_result": "11 passed in 16.30s",
+    "cpp17_native_chain_dp_avg_ms": 0.6484
+  }
+}

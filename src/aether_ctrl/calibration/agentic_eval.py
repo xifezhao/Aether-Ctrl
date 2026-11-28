@@ -1,9 +1,14 @@
-"""Task fidelity evaluator for BFCL tool-calling, strict JSON validity, GSM8K, and WikiText-2 PPL.
+"""KL-calibrated surrogate task-fidelity evaluator (Table 3).
 
-Evaluates mixed-precision allocations beta in {2, 3, 4}^{L x 5} on:
-  - End-to-end KL surrogate J_sur(beta; D_t) plus simulated higher-order (>=3-module)
-    residual interaction noise (testing Assumption A1 empirically).
-  - Downstream structured agentic metrics (BFCL accuracy, strict JSON validity, GSM8K, WT-2 PPL).
+IMPORTANT DISCLOSURE:
+This module does NOT run direct full-dataset inference on the BFCL, GSM8K, or WikiText-2
+benchmarks. Instead, it evaluates mixed-precision allocations beta in {2, 3, 4}^{L x 5} by:
+  - Computing end-to-end KL surrogate J_sur(beta; D_t) from profiled sensitivity tables
+    (either real GPU forward-pass KL tables from Qwen/Qwen2.5-3B-Instruct via kl_profiler.py,
+    or analytical tables) plus higher-order (>=3-module) residual interaction noise (Assumption A1).
+  - Projecting those KL divergences into estimated BFCL accuracy, strict JSON validity,
+    GSM8K accuracy, and WikiText-2 PPL via a calibrated exponential degradation model anchored
+    to published 4-bit reference baselines.
 """
 
 from __future__ import annotations

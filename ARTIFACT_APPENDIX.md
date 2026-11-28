@@ -1,26 +1,31 @@
-# Artifact Appendix (ACM / IEEE Four-Badge Evaluation Guide)
+# Artifact Appendix (Self-Assessed Pre-Review Verification Guide)
 
-## 1. Abstract & Claimed Badges
+> **Important Notice**: This checklist is a **self-assessment prepared by the authors prior to external peer review**. No external ACM/IEEE Artifact Evaluation committee has reviewed or awarded badges to this artifact.
 
-This artifact accompanies *"AETHER-Ctrl: Taming Mobile LLM Thermal Throttling via Throughput-Capped Predictive Bit-Width Control and Chain-DP Allocation"*. It is structured for all four ACM/IEEE Artifact Evaluation badges:
-1. **Artifacts Available**: Self-contained source code, C++17 reference solver, YAML device/model configs, and scripts with Apache-2.0 license and `CITATION.cff`.
-2. **Artifacts Evaluated — Functional**: Verified end-to-end via automated unit/invariant tests (`tests/`) and single-command master runner (`experiments/run_all.py`).
-3. **Artifacts Evaluated — Reusable**: Modular Python package (`src/aether_ctrl/`), typed YAML configuration schemas for arbitrary Android devices/LLMs, and narrow C++17 descriptor API (`cpp/chain_dp_solver.hpp`).
-4. **Results Reproduced**: Deterministic seed-pinned experiment scripts (`exp01`–`exp06`) regenerating all CSV/JSON artifacts and LaTeX/PGFPlots data tables corresponding to Figures 1–9 and Tables 1–4, 6–7.
+## 1. Abstract & Self-Assessed Readiness
+
+This artifact accompanies *"AETHER-Ctrl: Taming Mobile LLM Thermal Throttling via Throughput-Capped Predictive Bit-Width Control and Chain-DP Allocation"*. It is organized to support independent inspection and reproduction:
+1. **Availability**: Self-contained source code, native C++17 reference solver, YAML device/model configs, full Apache-2.0 `LICENSE`, and `CITATION.cff`.
+2. **Functionality**: Automated unit/invariant tests (`tests/`) and single-command master runner (`experiments/run_all.py`).
+3. **Reusability**: Modular Python package (`src/aether_ctrl/`), typed YAML configuration schemas for arbitrary Android devices/LLMs, and narrow C++17 descriptor API (`cpp/chain_dp_solver.hpp`).
+4. **Reproducibility & Scope Disclosure**: Deterministic seed-pinned experiment scripts (`exp01`–`exp06`) regenerating all CSV/JSON artifacts and LaTeX/PGFPlots data tables corresponding to Figures 1–9 and Tables 1–4, 6–7, with explicit separation between:
+   - **Simulated multi-device Android dynamics** (`execution_mode = "simulated_android_multi_device"`),
+   - **Real CUDA GPU end-to-end KL profiling** (`--use-gpu-model`, `Qwen/Qwen2.5-3B-Instruct`), and
+   - **KL-calibrated surrogate task-fidelity projections** (`AgenticEvaluator`, `table3_fidelity_method = "kl_calibrated_surrogate_projection"` — not direct full-dataset BFCL/GSM8K/WikiText-2 inference).
 
 ## 2. Artifact Checklist (Meta-Information)
 
 - **Algorithm**: $N_p$-step closed-form thermal byte budget, excitation-gated directional-forgetting RLS over $\Theta_{\mathrm{th}}$, Theorem 1 worst-case dwell/steady-state guards, and 32-state Lagrangian Chain-DP with $L+1$ layered stitching.
 - **Compilation**: C++17 (`g++` or `clang++`, CMake $\ge$ 3.16) for `cpp/bench_controller.cpp`; Python $\ge$ 3.10.
 - **Run-time environment**: Linux / macOS / Google Colab (CPU or NVIDIA T4/L4/A100 GPU via `google-colab-cli`).
-- **Metrics**: Mean/p5 TPS, Skin/Junction temp ($^\circ$C), ODPM rail power (W), Tokens/Joule, Time-to-throttle (s), BFCL/JSON/GSM8K/WikiText-2 fidelity, $\Delta_{\mathrm{gap}}$, Spearman $\rho_s$, 10-min switch count, p95/p99 upgrade latency (ms), UI Jank (%), and controller CPU overhead ($\mu$s/ms).
+- **Metrics**: Mean/p5 TPS, Skin/Junction temp ($^\circ$C), ODPM rail power (W), Tokens/Joule, Time-to-throttle (s), real GPU end-to-end KL ($\Delta\mathcal{E}_u, \Omega_{uv}$), KL-projected surrogate BFCL/JSON/GSM8K/WikiText-2 fidelity, $\Delta_{\mathrm{gap}}$, Spearman $\rho_s$, 10-min switch count, p95/p99 upgrade latency (ms), UI Jank (%), and controller CPU overhead ($\mu$s/ms).
 - **Determinism**: Fixed random seeds (`--seed 42`, 3 independent trials `seed + {0, 1, 2}`).
 
 ## 3. Verification & Reproduction Workflow
 
-### Step 1: Invariant & Unit Tests (~5 seconds)
+### Step 1: Invariant & Unit Tests (~15 seconds)
 ```bash
-pytest -v tests/
+PYTHONPATH=src pytest -v tests/
 ```
 Verifies:
 - Algebraic equivalence of $\Phi_{\mathrm{RAM}}(S)$ (Eq. 4).
@@ -34,16 +39,19 @@ g++ -O3 -std=c++17 cpp/bench_controller.cpp -o cpp/bench_controller
 ./cpp/bench_controller
 ```
 
-### Step 3: Full Experiment Suite (Local or Google Colab)
+### Step 3: Full Experiment Suite (Local CPU or CUDA GPU / Google Colab)
 ```bash
-# Local / Colab CPU or GPU
+# Local CPU (analytical KL fallback)
 python3 experiments/run_all.py --mode full --seed 42 --output-dir results/
 
-# Automated Google Colab execution via google-colab-cli
+# CUDA GPU (real Qwen2.5-3B-Instruct end-to-end KL profiling; matches archived results_colab/results/)
+python3 experiments/run_all.py --mode full --seed 42 --output-dir results/ --use-gpu-model
+
+# Automated Google Colab T4 execution via google-colab-cli
 bash scripts/run_colab.sh --gpu T4 --mode full --seed 42
 ```
 
 All outputs are written to `results/`:
-- `results/summary.json`: Complete structured metrics for all tables and figures.
-- `results/csv/*.csv`: PGFPlots-ready CSV files (`fig1_tps.csv`, `fig2_paradox.csv`, ..., `fig9_rls.csv`).
+- `results/summary.json`: Complete structured metrics, provenance metadata, and explicit method disclosures.
+- `results/csv/*.csv`: PGFPlots-ready CSV files (`fig1_pareto.csv`, `fig2_paradox.csv`, ..., `fig9b_residuals.csv`).
 - `results/latex_tables/*.tex`: Auto-generated LaTeX table rows ready for manuscript verification.
