@@ -10,6 +10,7 @@ __pycache__/
 
 # Build binaries & archives
 cpp/bench_controller
+cpp/bench_slab_os_kernel
 cpp/build/
 *.o
 *.so

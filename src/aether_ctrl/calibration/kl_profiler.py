@@ -203,13 +203,34 @@ class KLProfiler:
         gen_enc = self._encode_prompts(self.tokenizer, DISJOINT_GENERAL_PROMPTS[:max_prompts], self.device, max_len=64)
         agt_enc = self._encode_prompts(self.tokenizer, DISJOINT_AGENTIC_PROMPTS[:max_prompts], self.device, max_len=64)
 
+        # Capture per-module input activation channel RMS on 1 disjoint calibration pass
+        act_scales: Dict[Tuple[int, int], "torch.Tensor"] = {}
+        hooks = []
+        for l in range(self.L):
+            for j in range(5):
+                mod = self._get_module(l, j)
+
+                def _make_hook(key):
+                    def _hk(_m, inp):
+                        x = inp[0].detach().float().reshape(-1, inp[0].shape[-1])
+                        rms = torch.sqrt(torch.mean(x * x, dim=0) + 1e-8)
+                        act_scales[key] = rms
+                    return _hk
+
+                hooks.append(mod.register_forward_pre_hook(_make_hook((l, j))))
+        _ = self.model(input_ids=gen_enc[0])
+        for h in hooks:
+            h.remove()
+
         # Quantize all elastic modules to 4-bit reference in-place, storing only 1 CPU FP16 copy
         orig_weights: Dict[Tuple[int, int], "torch.Tensor"] = {}
         for l in range(self.L):
             for j in range(5):
                 mod = self._get_module(l, j)
                 orig_weights[(l, j)] = mod.weight.data.detach().cpu().clone()
-                mod.weight.data.copy_(nested_bit_slice_quantize(mod.weight.data, 4, self.group_size))
+                mod.weight.data.copy_(
+                    nested_bit_slice_quantize(mod.weight.data, 4, self.group_size, act_scales.get((l, j)))
+                )
 
         ref_gen = self._forward_logprobs(gen_enc)
         ref_agt = self._forward_logprobs(agt_enc)
@@ -222,11 +243,12 @@ class KLProfiler:
             for j in range(5):
                 mod = self._get_module(l, j)
                 w_orig_dev = orig_weights[(l, j)].to(self.device)
+                sc = act_scales.get((l, j))
                 for b_idx, b in enumerate((2, 3)):
-                    mod.weight.data.copy_(nested_bit_slice_quantize(w_orig_dev, b, self.group_size))
+                    mod.weight.data.copy_(nested_bit_slice_quantize(w_orig_dev, b, self.group_size, sc))
                     delta_e_gen[l, j, b_idx] = self._mean_kl(ref_gen, self._forward_logprobs(gen_enc))
                     delta_e_agt[l, j, b_idx] = self._mean_kl(ref_agt, self._forward_logprobs(agt_enc))
-                mod.weight.data.copy_(nested_bit_slice_quantize(w_orig_dev, 4, self.group_size))
+                mod.weight.data.copy_(nested_bit_slice_quantize(w_orig_dev, 4, self.group_size, sc))
 
         # Adjacent pairwise 2-bit excess Omega_uv (Eq. 15) on sampled stride, interpolated across layers
         omega_intra = np.zeros((self.L, 5, 5), dtype=np.float64)
@@ -242,26 +264,28 @@ class KLProfiler:
                 mi, mj = self._get_module(l, i), self._get_module(l, j)
                 wi = orig_weights[(l, i)].to(self.device)
                 wj = orig_weights[(l, j)].to(self.device)
-                mi.weight.data.copy_(nested_bit_slice_quantize(wi, 2, self.group_size))
-                mj.weight.data.copy_(nested_bit_slice_quantize(wj, 2, self.group_size))
+                sci, scj = act_scales.get((l, i)), act_scales.get((l, j))
+                mi.weight.data.copy_(nested_bit_slice_quantize(wi, 2, self.group_size, sci))
+                mj.weight.data.copy_(nested_bit_slice_quantize(wj, 2, self.group_size, scj))
                 joint_kl = self._mean_kl(ref_mix, self._forward_logprobs(mix_enc))
                 excess = max(0.0, joint_kl - e2_mix[l, i] - e2_mix[l, j])
                 omega_intra[l, i, j] = excess
                 omega_intra[l, j, i] = excess
-                mi.weight.data.copy_(nested_bit_slice_quantize(wi, 4, self.group_size))
-                mj.weight.data.copy_(nested_bit_slice_quantize(wj, 4, self.group_size))
+                mi.weight.data.copy_(nested_bit_slice_quantize(wi, 4, self.group_size, sci))
+                mj.weight.data.copy_(nested_bit_slice_quantize(wj, 4, self.group_size, scj))
 
         for l in range(0, self.L - 1, max(1, pair_sample_stride)):
             for j in range(5):
                 m0, m1 = self._get_module(l, j), self._get_module(l + 1, j)
                 w0 = orig_weights[(l, j)].to(self.device)
                 w1 = orig_weights[(l + 1, j)].to(self.device)
-                m0.weight.data.copy_(nested_bit_slice_quantize(w0, 2, self.group_size))
-                m1.weight.data.copy_(nested_bit_slice_quantize(w1, 2, self.group_size))
+                sc0, sc1 = act_scales.get((l, j)), act_scales.get((l + 1, j))
+                m0.weight.data.copy_(nested_bit_slice_quantize(w0, 2, self.group_size, sc0))
+                m1.weight.data.copy_(nested_bit_slice_quantize(w1, 2, self.group_size, sc1))
                 joint_kl = self._mean_kl(ref_mix, self._forward_logprobs(mix_enc))
                 omega_inter[l, j, j] = max(0.0, joint_kl - e2_mix[l, j] - e2_mix[l + 1, j])
-                m0.weight.data.copy_(nested_bit_slice_quantize(w0, 4, self.group_size))
-                m1.weight.data.copy_(nested_bit_slice_quantize(w1, 4, self.group_size))
+                m0.weight.data.copy_(nested_bit_slice_quantize(w0, 4, self.group_size, sc0))
+                m1.weight.data.copy_(nested_bit_slice_quantize(w1, 4, self.group_size, sc1))
 
         # Fill unsampled stride layers proportionally from nearest measured excess ratio
         if pair_sample_stride > 1:
@@ -282,6 +306,17 @@ class KLProfiler:
         kv_pen_agt = np.mean(delta_e_agt[:, :2, 0], axis=1) * 2.1
         hf_model_id = getattr(self.model.config, "_name_or_path", None)
         hf_model_revision = getattr(self.model.config, "_commit_hash", None)
+        if not hf_model_revision and hf_model_id:
+            try:
+                import re as _re
+                from transformers.utils import cached_file
+
+                cfg_file = cached_file(hf_model_id, "config.json")
+                m_sha = _re.search(r"/snapshots/([0-9a-f]{40})/", str(cfg_file))
+                if m_sha:
+                    hf_model_revision = m_sha.group(1)
+            except Exception:
+                pass
         return CalibrationTables(
             num_layers=self.L,
             delta_e_gen=delta_e_gen,

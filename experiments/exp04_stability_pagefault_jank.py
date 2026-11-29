@@ -34,7 +34,7 @@ def run_exp04(output_dir: Path, seed: int = 42, n_trials: int = 3) -> Dict:
 
     dev_a = devices["device_a_pixel_odpm"]
     dev_c = devices["device_c_midrange_ram"]
-    m_3b = models["llama_3_2_3b"]
+    m_3b = models["qwen2_5_3b"]
     tables = build_calibrated_tables(m_3b.num_layers, seed=seed)
 
     csv_dir = output_dir / "csv"

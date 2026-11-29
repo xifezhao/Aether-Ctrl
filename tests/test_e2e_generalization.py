@@ -53,3 +53,25 @@ def test_multi_device_generalization_and_determinism():
         # On thermally constrained smartphones (Devices A-D), bit-width scaling also boosts Tokens/J
         if dev.soc_class != "tablet_large_chassis":
             assert r1.tokens_per_joule > base.tokens_per_joule, f"Failed energy gain on {dev_key}"
+
+
+def test_context_sensitivity_and_ast_json_validator():
+    """Verify long-context KV traffic tightens elastic bpw and AST/JSON validator handles types."""
+    from aether_ctrl.calibration.real_gpu_eval import TOOL_CALL_BENCHMARK, _ast_match, _extract_json_obj
+
+    assert len(TOOL_CALL_BENCHMARK) == 32
+    sample = TOOL_CALL_BENCHMARK[0]["gold"]
+    wrapped = "```json\n" + '{"name": "calendar.book", "arguments": {"title": "Core Sync", "date": "2026-12-03", "time": "09:30", "duration_min": 25, "room": "B4"}}' + "\n```"
+    parsed = _extract_json_obj(wrapped)
+    assert _ast_match(parsed, sample)
+    assert not _ast_match({"name": "calendar.book", "arguments": {"title": "Wrong"}}, sample)
+
+    devices = load_device_profiles()
+    models = load_model_specs()
+    ctrl_cfg = load_controller_config()
+    dev_a = devices["device_a_pixel_odpm"]
+    m3b = models["qwen2_5_3b"]
+    tables = build_calibrated_tables(m3b.num_layers, seed=42)
+    r_short = run_closed_loop_simulation("aether_rls", dev_a, m3b, tables, ctrl_cfg, duration_s=180.0, seed=42, context_len_override=512)
+    r_long = run_closed_loop_simulation("aether_rls", dev_a, m3b, tables, ctrl_cfg, duration_s=180.0, seed=42, context_len_override=16384)
+    assert r_long.mean_bpw <= r_short.mean_bpw + 1e-6

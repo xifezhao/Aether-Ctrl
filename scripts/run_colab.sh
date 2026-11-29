@@ -44,13 +44,17 @@ trap 'echo "=== Cleaning up Colab session ${SESSION} ==="; colab stop -s "${SESS
 echo "=== [2/5] Uploading artifact archive to Colab ==="
 colab upload -s "${SESSION}" "${ARCHIVE}" /content/aether_ctrl_artifact.tar.gz
 
-echo "=== [3/5] Installing dependencies & running pytest + C++17 benchmark + full suite on Colab ==="
-colab exec -s "${SESSION}" --timeout 900 <<EOF
+echo "=== [3/5] Installing dependencies & running pytest + C++17 benchmarks + full suite on Colab ==="
+colab exec -s "${SESSION}" --timeout 1800 <<EOF
 import os, subprocess, sys
 os.makedirs("/content/aether_ctrl_artifact", exist_ok=True)
 subprocess.run(["tar", "-xzf", "/content/aether_ctrl_artifact.tar.gz", "-C", "/content/aether_ctrl_artifact"], check=True)
 os.chdir("/content/aether_ctrl_artifact")
-subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-r", "requirements.txt"], check=True)
+subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-r", "requirements.txt", "datasets", "accelerate"], check=True)
+subprocess.run(["g++", "-O3", "-std=c++17", "cpp/bench_controller.cpp", "-o", "cpp/bench_controller"], check=True)
+subprocess.run(["./cpp/bench_controller"], check=True)
+subprocess.run(["g++", "-O3", "-std=c++17", "cpp/bench_slab_os_kernel.cpp", "-o", "cpp/bench_slab_os_kernel"], check=True)
+subprocess.run(["./cpp/bench_slab_os_kernel"], check=True)
 env = os.environ.copy()
 env["PYTHONPATH"] = "src"
 subprocess.run([sys.executable, "-m", "pytest", "-v", "tests/"], check=True, env=env)

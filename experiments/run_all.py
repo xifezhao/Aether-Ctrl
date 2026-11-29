@@ -28,6 +28,7 @@ from exp03_10min_thermal_eval import run_exp03
 from exp04_stability_pagefault_jank import run_exp04
 from exp05_ablation_speculation_overhead import run_exp05
 from exp06_rls_diagnostics import run_exp06
+from exp07_sensitivity_boundaries import run_exp07
 
 
 def _export_latex_tables(summary: dict, out_dir: Path) -> None:
@@ -92,7 +93,9 @@ def main() -> None:
             text=True,
         ).strip()
     except Exception:
-        pass
+        ver_file = REPO_ROOT / "VERSION_COMMIT.txt"
+        if ver_file.exists():
+            git_commit = ver_file.read_text(encoding="utf-8").strip() or "unknown"
 
     gpu_name = None
     cuda_version = None
@@ -109,7 +112,7 @@ def main() -> None:
 
     summary = {
         "metadata": {
-            "artifact_version": "1.0.1",
+            "artifact_version": "1.1.0",
             "execution_mode": "simulated_android_multi_device",
             "table3_fidelity_method": "kl_calibrated_surrogate_projection",
             "mode": args.mode,
@@ -126,27 +129,33 @@ def main() -> None:
         }
     }
 
-    print("  [1/6] Running exp01: Memory-Bound Power Paradox (Fig. 2) ...")
+    print("  [1/7] Running exp01: Memory-Bound Power Paradox (Fig. 2) ...")
     summary["exp01_power_paradox"] = run_exp01(out_dir, seed=args.seed, n_trials=n_trials)
 
-    print("  [2/6] Running exp02: Agentic Sensitivity, A1/A3, Table 3 (Figs. 3 & 6) ...")
+    print("  [2/7] Running exp02: Agentic Sensitivity, A1/A3, Table 3 (Figs. 3 & 6) ...")
     summary["exp02_agentic_sensitivity"] = run_exp02(
         out_dir, seed=args.seed, n_budget_samples=n_budgets, use_gpu_model=args.use_gpu_model
     )
     summary["metadata"]["hf_model_id"] = summary["exp02_agentic_sensitivity"].get("hf_model_id")
     summary["metadata"]["hf_model_revision"] = summary["exp02_agentic_sensitivity"].get("hf_model_revision")
+    summary["metadata"]["table3_fidelity_method"] = summary["exp02_agentic_sensitivity"].get(
+        "table3_fidelity_method", "kl_calibrated_surrogate_projection"
+    )
 
-    print("  [3/6] Running exp03: 10-Min Multi-Device Thermal Eval (Figs. 1, 5, 8; Tables 2, 7) ...")
+    print("  [3/7] Running exp03: 10-Min Multi-Device Thermal Eval (Figs. 1, 5, 8; Tables 2, 7) ...")
     summary["exp03_10min_thermal_eval"] = run_exp03(out_dir, seed=args.seed, n_trials=n_trials)
 
-    print("  [4/6] Running exp04: Stability, Page Faults & UI Jank (Table 1; Fig. 7) ...")
+    print("  [4/7] Running exp04: Stability, Page Faults & UI Jank (Table 1; Fig. 7) ...")
     summary["exp04_stability_pagefault_jank"] = run_exp04(out_dir, seed=args.seed, n_trials=n_trials)
 
-    print("  [5/6] Running exp05: Ablations, Self-Speculation & Overhead (Table 4) ...")
+    print("  [5/7] Running exp05: Ablations, Self-Speculation & Native Kernel Overhead (Table 4) ...")
     summary["exp05_ablation_speculation_overhead"] = run_exp05(out_dir, seed=args.seed, n_trials=n_trials)
 
-    print("  [6/6] Running exp06: Bounded-Prior RLS & RC Residuals (Fig. 9; Assumption A2) ...")
+    print("  [6/7] Running exp06: Bounded-Prior RLS & RC Residuals (Fig. 9; Assumption A2) ...")
     summary["exp06_rls_diagnostics"] = run_exp06(out_dir, seed=args.seed)
+
+    print("  [7/7] Running exp07: Context Length & TPS_tgt Sensitivity Boundaries ...")
+    summary["exp07_sensitivity_boundaries"] = run_exp07(out_dir, seed=args.seed)
 
     elapsed = round(time.perf_counter() - t_start, 2)
     summary["metadata"]["elapsed_seconds"] = elapsed

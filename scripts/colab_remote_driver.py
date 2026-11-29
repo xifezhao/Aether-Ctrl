@@ -32,7 +32,7 @@ subprocess.run(["nvidia-smi", "--query-gpu=name,memory.total", "--format=csv"], 
 print(f"Python: {sys.version}", flush=True)
 
 print("\n=== [1/4] Installing dependencies ===", flush=True)
-run_stream([sys.executable, "-m", "pip", "install", "-q", "-r", "requirements.txt"])
+run_stream([sys.executable, "-m", "pip", "install", "-q", "-r", "requirements.txt", "datasets", "accelerate"])
 
 env = os.environ.copy()
 env["PYTHONPATH"] = "src"
@@ -41,9 +41,11 @@ env["PYTHONUNBUFFERED"] = "1"
 print("\n=== [2/4] Running Pytest Invariant & Unit Test Suite ===", flush=True)
 run_stream([sys.executable, "-m", "pytest", "-v", "tests/"], env=env)
 
-print("\n=== [3/4] Compiling & Running Native C++17 Chain-DP Microbenchmark ===", flush=True)
+print("\n=== [3/4] Compiling & Running Native C++17 Chain-DP & Slab/OS Kernel Microbenchmarks ===", flush=True)
 run_stream(["g++", "-O3", "-std=c++17", "cpp/bench_controller.cpp", "-o", "cpp/bench_controller"])
 run_stream(["./cpp/bench_controller"])
+run_stream(["g++", "-O3", "-std=c++17", "cpp/bench_slab_os_kernel.cpp", "-o", "cpp/bench_slab_os_kernel"])
+run_stream(["./cpp/bench_slab_os_kernel"])
 
 print("\n=== [4/4] Running FULL AETHER-Ctrl Experiment Suite (mode=full, seed=42, 3 trials, --use-gpu-model) ===", flush=True)
 run_stream(

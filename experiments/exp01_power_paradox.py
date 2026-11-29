@@ -23,7 +23,7 @@ def run_exp01(output_dir: Path, seed: int = 42, n_trials: int = 3) -> Dict:
     ctrl_cfg = load_controller_config()
 
     device_a = devices["device_a_pixel_odpm"]
-    model = models["llama_3_2_3b"]
+    model = models["qwen2_5_3b"]
     tables = build_calibrated_tables(model.num_layers, seed=seed)
 
     methods = {
@@ -74,6 +74,9 @@ def run_exp01(output_dir: Path, seed: int = 42, n_trials: int = 3) -> Dict:
         "mean_power_4bit_w": round(p_s4, 3),
         "mean_power_2bit_uncapped_w": round(p_u2, 3),
         "mean_power_2bit_paced_w": round(p_p2, 3),
+        "idle_power_floor_w": round(device_a.p_idle_w, 3),
+        "dynamic_power_4bit_w": round(max(0.0, p_s4 - device_a.p_idle_w), 3),
+        "dynamic_power_2bit_paced_w": round(max(0.0, p_p2 - device_a.p_idle_w), 3),
         "paced_power_reduction_pct": round(100.0 * (p_s4 - p_p2) / max(p_s4, 1e-6), 2),
         "peak_skin_4bit_c": round(t_s4_peak, 2),
         "peak_skin_2bit_uncapped_c": round(t_u2_peak, 2),

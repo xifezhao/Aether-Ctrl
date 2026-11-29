@@ -8,10 +8,10 @@ This artifact accompanies *"AETHER-Ctrl: Taming Mobile LLM Thermal Throttling vi
 1. **Availability**: Self-contained source code, native C++17 reference solver, YAML device/model configs, full Apache-2.0 `LICENSE`, and `CITATION.cff`.
 2. **Functionality**: Automated unit/invariant tests (`tests/`) and single-command master runner (`experiments/run_all.py`).
 3. **Reusability**: Modular Python package (`src/aether_ctrl/`), typed YAML configuration schemas for arbitrary Android devices/LLMs, and narrow C++17 descriptor API (`cpp/chain_dp_solver.hpp`).
-4. **Reproducibility & Scope Disclosure**: Deterministic seed-pinned experiment scripts (`exp01`–`exp06`) regenerating all CSV/JSON artifacts and LaTeX/PGFPlots data tables corresponding to Figures 1–9 and Tables 1–4, 6–7, with explicit separation between:
-   - **Simulated multi-device Android dynamics** (`execution_mode = "simulated_android_multi_device"`),
-   - **Real CUDA GPU end-to-end KL profiling** (`--use-gpu-model`, `Qwen/Qwen2.5-3B-Instruct`), and
-   - **KL-calibrated surrogate task-fidelity projections** (`AgenticEvaluator`, `table3_fidelity_method = "kl_calibrated_surrogate_projection"` — not direct full-dataset BFCL/GSM8K/WikiText-2 inference).
+4. **Reproducibility & Scope Disclosure**: Deterministic seed-pinned experiment scripts (`exp01`–`exp07`) regenerating all CSV/JSON artifacts and LaTeX/PGFPlots data tables, with explicit separation between:
+   - **Real CUDA GPU end-to-end KL profiling & real quantized autoregressive generation** (`--use-gpu-model`, `Qwen/Qwen2.5-3B-Instruct` & `Qwen/Qwen2.5-1.5B-Instruct`, `table3_fidelity_method = "real_gpu_generation_qwen2.5_3b"` on WikiText-2 PPL, 32-task AST tool-calling / strict JSON, and 32-task GSM8K),
+   - **Real native C++17 & Linux kernel microbenchmarks** (`cpp/bench_controller.cpp` and `cpp/bench_slab_os_kernel.cpp`: 36-layer Chain-DP latency, 4K/16K page-alignment padding, byte-LUT vs. bit-unpacking GEMV, and `mmap`/`mincore`/`madvise` page residency), and
+   - **Simulated multi-device Android dynamics** (`execution_mode = "simulated_android_multi_device"`, plus CPU-only fallback `kl_calibrated_surrogate_projection` when no CUDA GPU is present).
 
 ## 2. Artifact Checklist (Meta-Information)
 

@@ -22,14 +22,18 @@ from aether_ctrl.controller import SimulationTrace, run_closed_loop_simulation
 from aether_ctrl.simulator import load_controller_config, load_device_profiles, load_model_specs
 
 
-def _aggregate_runs(runs: List[SimulationTrace]) -> Dict:
+def _aggregate_runs(runs: List[SimulationTrace], p_idle_w: float = 0.85) -> Dict:
+    mean_pwr = float(np.mean([r.mean_rail_power_w for r in runs]))
+    tpj = float(np.mean([r.tokens_per_joule for r in runs]))
     return {
         "mean_tps": round(float(np.mean([r.mean_tps for r in runs])), 2),
         "p5_tps": round(float(np.mean([r.p5_tps for r in runs])), 2),
         "peak_skin_c": round(float(np.mean([r.peak_skin_c for r in runs])), 2),
         "peak_junc_c": round(float(np.mean([r.peak_junc_c for r in runs])), 2),
-        "mean_rail_power_w": round(float(np.mean([r.mean_rail_power_w for r in runs])), 3),
-        "tokens_per_joule": round(float(np.mean([r.tokens_per_joule for r in runs])), 3),
+        "mean_rail_power_w": round(mean_pwr, 3),
+        "mean_dynamic_power_w": round(max(0.0, mean_pwr - p_idle_w), 3),
+        "tokens_per_joule": round(tpj, 3),
+        "energy_9000tok_j": round(9000.0 / max(tpj, 1e-6), 1),
         "time_to_throttle_s": round(float(np.mean([r.time_to_throttle_s for r in runs])), 1),
         "mean_bpw": round(float(np.mean([r.mean_bpw for r in runs])), 2),
         "bfcl_acc_pct": round(float(np.mean([r.bfcl_acc_pct for r in runs])), 2),
@@ -46,10 +50,10 @@ def run_exp03(output_dir: Path, seed: int = 42, n_trials: int = 3) -> Dict:
     csv_dir = output_dir / "csv"
     csv_dir.mkdir(parents=True, exist_ok=True)
 
-    # ---------------- Device A (Pixel ODPM) + Llama-3.2-3B-Instruct ----------------
+    # ---------------- Device A (Pixel ODPM) + Qwen2.5-3B-Instruct ----------------
     dev_a = devices["device_a_pixel_odpm"]
-    m_3b = models["llama_3_2_3b"]
-    m_1b = models["llama_3_2_1b"]
+    m_3b = models["qwen2_5_3b"]
+    m_1b = models["qwen2_5_1_5b"]
     tables_3b = build_calibrated_tables(m_3b.num_layers, seed=seed)
 
     eval_methods = [
@@ -74,7 +78,7 @@ def run_exp03(output_dir: Path, seed: int = 42, n_trials: int = 3) -> Dict:
             for t in range(n_trials)
         ]
         dev_a_runs[m] = runs
-        table2[m] = _aggregate_runs(runs)
+        table2[m] = _aggregate_runs(runs, p_idle_w=dev_a.p_idle_w)
 
     # Export Fig. 5 CSVs (11 time samples: 0..10 min)
     sample_idx = np.linspace(0, len(dev_a_runs["static_4bit_dvfs"][0].time_s) - 1, 11, dtype=int)
@@ -138,7 +142,7 @@ def run_exp03(output_dir: Path, seed: int = 42, n_trials: int = 3) -> Dict:
             for t in range(n_trials)
         ]
         dev_b_runs[m] = runs
-        table7[m] = _aggregate_runs(runs)
+        table7[m] = _aggregate_runs(runs, p_idle_w=dev_b.p_idle_w)
 
     fig8_rows = []
     for t_min, idx in enumerate(sample_idx):

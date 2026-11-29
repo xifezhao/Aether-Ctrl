@@ -1,21 +1,49 @@
 {
-  "archived_run_id": "colab-aether-t4-v2",
-  "recorded_at_utc": "2026-11-28T13:35:00Z",
+  "archived_run_id": "colab-aether-t4-r2-v1.1.0",
+  "recorded_at_utc": "2026-11-29T13:36:18.791518+00:00",
   "execution_environment": {
     "provider": "Google Colab (via google-colab-cli)",
     "gpu_accelerator": "NVIDIA Tesla T4 (16 GiB VRAM)",
+    "cuda_version": "13.0",
+    "torch_version": "2.14.1+cu130",
     "host_platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
     "python_version": "3.13.16"
   },
-  "exact_command": "python3 experiments/run_all.py --mode full --seed 42 --output-dir results --use-gpu-model",
-  "elapsed_seconds": 675.75,
-  "calibration_provenance": {
+  "exact_command": "python3 -u experiments/run_all.py --mode full --seed 42 --output-dir results --use-gpu-model",
+  "elapsed_seconds": 1582.8,
+  "calibration_and_generation_provenance": {
     "calibration_source": "real_gpu_kl_qwen2.5_3b",
+    "table3_fidelity_method": "real_gpu_generation_qwen2.5_3b",
     "hf_model_id": "Qwen/Qwen2.5-3B-Instruct",
-    "hf_model_revision": "not_recorded_in_v1_run (captured automatically in run_all.py >= v1.0.1)",
-    "tensors_loaded": "434/434 FP16 weight tensors on CUDA",
-    "what_was_measured_on_gpu": "Single-module 2/3/4-bit end-to-end logits KL (Delta E_u^gen, Delta E_u^agt) and sampled adjacent pairwise 2-bit KL interactions (Omega_uv) via real PyTorch forward passes.",
-    "what_is_surrogate_projected": "Table 3 downstream BFCL, strict JSON validity, GSM8K, and WikiText-2 PPL scores are projected from the GPU-measured KL tables via AgenticEvaluator's calibrated exponential degradation model (kl_calibrated_surrogate_projection), NOT direct full-dataset benchmark inference."
+    "hf_model_revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+    "fallback_model_id_for_switch": "Qwen/Qwen2.5-1.5B-Instruct",
+    "calibration_wall_time_s": 180.85,
+    "peak_cuda_vram_mib": 6784.0,
+    "what_was_measured_on_gpu": [
+      "Single-module 2/3/4-bit end-to-end logits KL (Delta E_u^gen, Delta E_u^agt) and adjacent pairwise 2-bit couplings (Omega_uv) on Qwen/Qwen2.5-3B-Instruct with zero-bias activation-salient nested bit-slicing.",
+      "Direct autoregressive greedy generation (RealGPUBenchmarkEvaluator) across all 8 Table 3 configurations and Fig. 3(a) curve on: (1) 32-task structured AST tool-calling & strict JSON validity, (2) 32 openai/gsm8k test problems, and (3) Salesforce/wikitext wikitext-2-raw-v1 test split perplexity.",
+      "Token-level sub-4-bit prediction divergence across 8 rank octiles of online difficulty proxy D_t (Fig. 6b)."
+    ]
+  },
+  "linux_kernel_and_cpp17_microbenchmarks": {
+    "chain_dp_36layer_10step_ms": 0.7295,
+    "os_page_bytes": 4096,
+    "rlimit_memlock_kib": 8192.0,
+    "page_align_overhead_4k_pct": 0.0,
+    "page_align_overhead_16k_pct": 0.1217,
+    "gemv_2048x2048_ms": {
+      "packed_int4_mac": 4.0763,
+      "slab_2bit_naive_mac": 3.9584,
+      "slab_3bit_naive_mac": 5.1616,
+      "slab_4bit_naive_mac": 6.5708,
+      "slab_2bit_byte_lut": 1.3875,
+      "slab_3bit_byte_lut": 1.1885
+    },
+    "linux_mmap_32mib_slab": {
+      "warm_touch_ms": 0.1061,
+      "evicted_sync_touch_ms": 18.9493,
+      "evicted_mincore_resident_pct": 0.0
+    }
   },
   "android_simulation_scope": {
     "execution_mode": "simulated_android_multi_device",
@@ -28,7 +56,6 @@
     ]
   },
   "pre_run_verification": {
-    "pytest_result": "11 passed in 16.30s",
-    "cpp17_native_chain_dp_avg_ms": 0.6484
+    "pytest_result": "12 passed"
   }
 }

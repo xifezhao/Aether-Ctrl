@@ -63,6 +63,7 @@ class ModelSpec:
     kv_cache_bytes_per_elem: int = 2
     runtime_buffer_gib: float = 0.35
     metadata_mode: str = "fp8_fp16_two_level"
+    hf_id: str = "Qwen/Qwen2.5-3B-Instruct"
 
     @classmethod
     def from_dict(cls, key: str, d: Dict) -> "ModelSpec":
@@ -81,6 +82,7 @@ class ModelSpec:
             kv_cache_bytes_per_elem=int(d.get("kv_cache_bytes_per_elem", 2)),
             runtime_buffer_gib=float(d.get("runtime_buffer_gib", 0.35)),
             metadata_mode=str(d.get("metadata_mode", "fp8_fp16_two_level")),
+            hf_id=str(d.get("hf_id", "Qwen/Qwen2.5-3B-Instruct")),
         )
 
     def module_param_counts_per_layer(self) -> np.ndarray:

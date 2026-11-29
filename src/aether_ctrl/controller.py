@@ -75,6 +75,7 @@ def run_closed_loop_simulation(
     duration_s: float = 600.0,
     seed: int = 42,
     fallback_spec: Optional[ModelSpec] = None,
+    context_len_override: Optional[int] = None,
 ) -> SimulationTrace:
     """Run one complete closed-loop decoding session (Algorithm 1 or any baseline/ablation).
 
@@ -233,6 +234,7 @@ def run_closed_loop_simulation(
     prev_power = device.p_idle_w + 2.0
 
     for k, wstep in enumerate(workload):
+        cur_seq_len = int(context_len_override) if context_len_override is not None else wstep.seq_len
         t_arr[k] = wstep.time_s
         skin_slope = (plant.t_skin_c - prev_skin) / dt_s if k > 0 else 0.0
         gov = governor.update(plant.t_skin_c, plant.t_junc_c, dt_skin_slope=skin_slope)
@@ -287,9 +289,9 @@ def run_closed_loop_simulation(
             active_beta = beta_cur
 
         elif is_aether:
-            phi_ram = accountant.phi_ram(wstep.seq_len, device.ram_avail_gib)
-            phi_min = accountant.phi_min(wstep.seq_len)
-            phi_max = accountant.phi_max(wstep.seq_len)
+            phi_ram = accountant.phi_ram(cur_seq_len, device.ram_avail_gib)
+            phi_min = accountant.phi_min(cur_seq_len)
+            phi_max = accountant.phi_max(cur_seq_len)
 
             if method == "aether_adpf":
                 phi_th = adpf_mapper.thermal_byte_ceiling(gov.adpf_headroom, phi_min, phi_max)
@@ -307,7 +309,7 @@ def run_closed_loop_simulation(
                 cand_beta = np.full((model_spec.num_layers, 5), 2, dtype=np.int64)
                 eff_tps_tgt = max(8.0, tps_tgt * 0.78)
             else:
-                phi_w_budget = accountant.elastic_budget_from_total(phi_budget, wstep.seq_len)
+                phi_w_budget = accountant.elastic_budget_from_total(phi_budget, cur_seq_len)
                 if method == "aether_greedy":
                     cand_beta, _ = greedy_solver.solve(phi_w_budget, d_val)
                 else:
@@ -321,8 +323,8 @@ def run_closed_loop_simulation(
                     cand_beta = res.beta
 
             # Evaluate candidate vs current power tier for Theorem 1 guards
-            phi_cur_tot = accountant.phi_tot(beta_cur, wstep.seq_len)
-            phi_cand_tot = accountant.phi_tot(cand_beta, wstep.seq_len)
+            phi_cur_tot = accountant.phi_tot(beta_cur, cur_seq_len)
+            phi_cand_tot = accountant.phi_tot(cand_beta, cur_seq_len)
             _, _, p_cur_est = duty_cycle_power_model(
                 phi_cur_tot, gov.bw_eff_bytes_s, eff_tps_tgt,
                 device.p_idle_w, device.p_act_w, device.e_mem_j_per_byte, device.e_cmp_j_per_token_base, True
@@ -365,7 +367,7 @@ def run_closed_loop_simulation(
             active_beta = beta_cur
 
         # Execute physical thermal plant step
-        phi_tot = active_acct.phi_tot(active_beta, wstep.seq_len)
+        phi_tot = active_acct.phi_tot(active_beta, cur_seq_len)
         cur_bpw = active_acct.effective_avg_bpw(active_beta)
         prev_skin = plant.t_skin_c
         step_res = plant.step(

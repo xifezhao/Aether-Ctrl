@@ -7,18 +7,18 @@
 
 int main() {
     using namespace aether_ctrl;
-    constexpr int L = 28;  // Llama-3.2-3B-Instruct
+    constexpr int L = 36;  // Qwen2.5-3B-Instruct
     std::mt19937 rng(42);
     std::uniform_real_distribution<double> u_kl(0.005, 0.08);
     std::uniform_real_distribution<double> u_om(0.002, 0.02);
 
-    // Elastic module sizes for Llama-3.2-3B-Instruct (d_model=3072, d_ff=8192)
+    // Elastic module sizes for Qwen2.5-3B-Instruct (d_model=2048, d_ff=11008)
     std::array<double, 5> params = {
-        3072.0 * 3072.0,
-        3072.0 * 3072.0,
-        3072.0 * 8192.0,
-        3072.0 * 8192.0,
-        8192.0 * 3072.0
+        2048.0 * 2048.0,
+        2048.0 * 2048.0,
+        2048.0 * 11008.0,
+        2048.0 * 11008.0,
+        11008.0 * 2048.0
     };
     std::array<double, 3> eff_bits = {2.1875, 3.2500, 4.3125};
     std::array<std::array<double, 3>, 5> mod_bytes{};

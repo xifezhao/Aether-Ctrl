@@ -26,10 +26,10 @@ from aether_ctrl.simulator import load_controller_config, load_device_profiles, 
 from aether_ctrl.speculation import SelfSpeculationGate
 
 
-def _run_cpp_benchmark() -> Dict:
+def _run_cpp_benchmark(src_name: str = "bench_controller.cpp", bin_name: str = "bench_controller") -> Dict:
     repo_root = Path(__file__).resolve().parents[1]
-    cpp_src = repo_root / "cpp" / "bench_controller.cpp"
-    cpp_bin = repo_root / "cpp" / "bench_controller"
+    cpp_src = repo_root / "cpp" / src_name
+    cpp_bin = repo_root / "cpp" / bin_name
     cxx = shutil.which("g++") or shutil.which("clang++") or shutil.which("c++")
     if not cxx or not cpp_src.exists():
         return {"available": False}
@@ -49,7 +49,7 @@ def run_exp05(output_dir: Path, seed: int = 42, n_trials: int = 3) -> Dict:
     ctrl_cfg = load_controller_config()
 
     dev_a = devices["device_a_pixel_odpm"]
-    m_3b = models["llama_3_2_3b"]
+    m_3b = models["qwen2_5_3b"]
     tables = build_calibrated_tables(m_3b.num_layers, seed=seed)
 
     # ---------------- Table 4: Single-Component Ablation ----------------
@@ -118,7 +118,8 @@ def run_exp05(output_dir: Path, seed: int = 42, n_trials: int = 3) -> Dict:
         proxy.update(True, False, top64_probs=top64)
     py_token_us = (time.perf_counter() - t0) * 1e6 / 2000.0
 
-    cpp_bench = _run_cpp_benchmark()
+    cpp_bench = _run_cpp_benchmark("bench_controller.cpp", "bench_controller")
+    slab_os_bench = _run_cpp_benchmark("bench_slab_os_kernel.cpp", "bench_slab_os_kernel")
 
     return {
         "table4_component_ablation": table4,
@@ -127,6 +128,7 @@ def run_exp05(output_dir: Path, seed: int = 42, n_trials: int = 3) -> Dict:
             "python_chain_dp_10step_ms": round(py_dp_ms, 3),
             "python_per_token_semantic_us": round(py_token_us, 2),
             "cpp17_native_chain_dp": cpp_bench,
+            "slab_os_kernel_microbench": slab_os_bench,
         },
     }
 
